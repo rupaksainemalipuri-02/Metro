@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-main: #0A0A0A;
+  --color-bg-card: #151515;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #A1A1AA;
+  --color-line-purple: #7C3AED;
+  --color-line-green: #10B981;
+  --color-border-card: #27272A;
+}
+
+:root {
+  color-scheme: dark;
+  background-color: #0A0A0A;
+  color: #FFFFFF;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  overflow-x: hidden;
+  background: radial-gradient(circle at top center, #181024 0%, #0A0A0A 100%);
+  background-attachment: fixed;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Custom Scrollbar for Route Visualizer */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #27272A;
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Glassmorphism utility */
+.glassmorphism {
+  background: rgba(21, 21, 21, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Animations */
+@keyframes pulse-glow-purple {
+  0%, 100% {
+    box-shadow: 0 0 12px 2px rgba(124, 58, 237, 0.4);
+    border-color: #9061F9;
+  }
+  50% {
+    box-shadow: 0 0 20px 6px rgba(124, 58, 237, 0.7);
+    border-color: #7C3AED;
+  }
+}
+
+@keyframes pulse-glow-green {
+  0%, 100% {
+    box-shadow: 0 0 12px 2px rgba(16, 185, 129, 0.4);
+    border-color: #34D399;
+  }
+  50% {
+    box-shadow: 0 0 20px 6px rgba(16, 185, 129, 0.7);
+    border-color: #10B981;
+  }
+}
+
+@keyframes signal-glow {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.glow-purple {
+  animation: pulse-glow-purple 2.5s infinite ease-in-out;
+}
+
+.glow-green {
+  animation: pulse-glow-green 2.5s infinite ease-in-out;
+}
+
+.signal {
+  animation: signal-glow 2s infinite ease-in-out;
+}
+
+/* Leaflet UI Premium Dark Mode Customization */
+.leaflet-container {
+  background-color: #0A0A0A !important;
+  font-family: inherit;
+}
+
+/*
+  Critical fix: Tailwind v4 preflight sets img { display:block; max-width:100% }
+  which completely breaks Leaflet tile grid rendering.
+  These rules must NOT be removed.
+*/
+.leaflet-container img.leaflet-tile,
+.leaflet-tile-pane img {
+  display: inline !important;
+  max-width: none !important;
+  max-height: none !important;
+  width: 256px !important;
+  height: 256px !important;
+  box-sizing: content-box !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.leaflet-bar {
+  border: 1px solid #27272A !important;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.leaflet-bar a {
+  background-color: #151515 !important;
+  color: #A1A1AA !important;
+  border-bottom: 1px solid #27272A !important;
+  transition: all 0.15s ease;
+}
+
+.leaflet-bar a:hover {
+  background-color: #27272A !important;
+  color: #FFFFFF !important;
+}
+
+.leaflet-bar a:first-child {
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+}
+
+.leaflet-bar a:last-child {
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+  border-bottom: none !important;
+}
+
+/* Tooltip custom overrides */
+.leaflet-tooltip {
+  background-color: #151515 !important;
+  border: 1px solid #27272A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3) !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+}
+
+.leaflet-tooltip-top:before {
+  border-top-color: #27272A !important;
+}
+.leaflet-tooltip-bottom:before {
+  border-bottom-color: #27272A !important;
+}
+.leaflet-tooltip-left:before {
+  border-left-color: #27272A !important;
+}
+.leaflet-tooltip-right:before {
+  border-right-color: #27272A !important;
+}
+
+/* Yellow and Blue line glow animations */
+@keyframes pulse-glow-yellow {
+  0%, 100% {
+    box-shadow: 0 0 12px 2px rgba(250, 204, 21, 0.4);
+    border-color: #FDE047;
+  }
+  50% {
+    box-shadow: 0 0 20px 6px rgba(250, 204, 21, 0.7);
+    border-color: #FACC15;
+  }
+}
+
+@keyframes pulse-glow-blue {
+  0%, 100% {
+    box-shadow: 0 0 12px 2px rgba(59, 130, 246, 0.4);
+    border-color: #60A5FA;
+  }
+  50% {
+    box-shadow: 0 0 20px 6px rgba(59, 130, 246, 0.7);
+    border-color: #3B82F6;
+  }
+}
+
+.glow-yellow {
+  animation: pulse-glow-yellow 2.5s infinite ease-in-out;
+}
+
+.glow-blue {
+  animation: pulse-glow-blue 2.5s infinite ease-in-out;
+}
+
+/* Custom Leaflet DivIcon Overrides to remove default white box/borders */
+.custom-station-icon,
+.custom-user-icon {
+  background: transparent !important;
+  border: none !important;
+}
