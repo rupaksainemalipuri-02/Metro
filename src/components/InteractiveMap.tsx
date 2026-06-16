@@ -41,13 +41,14 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [gpsState, setGpsState] = useState<'pending' | 'on' | 'error'>('pending');
   const [realCoords, setRealCoords] = useState<Coordinate | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   // ── 1. Inject keyframes & start GPS watch on mount ──
   useEffect(() => {
     ensureKeyframes();
 
     if (!navigator.geolocation) {
-      setGpsState('error');
+      setTimeout(() => setGpsState('error'), 0);
       return;
     }
 
@@ -79,6 +80,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
   // ── 2. Initialise Leaflet map ──
   useEffect(() => {
+    if (!(isExpanded || isFullscreen)) return;
     if (!mapContainerRef.current || mapRef.current) return;
 
     const defaultCenter: [number, number] = [12.9716, 77.5946];
@@ -122,7 +124,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [isExpanded, isFullscreen]);
 
   // ── 3. Draw / redraw route + station markers ──
   useEffect(() => {
@@ -186,9 +188,13 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     // Only fit bounds when no real GPS (so GPS location stays centred)
     if (!realCoords) {
       const lls = route.map((s) => [s.latitude, s.longitude] as [number, number]);
-      try { map.fitBounds(L.latLngBounds(lls), { padding: [40, 40] }); } catch (_) {}
+      try { 
+        map.fitBounds(L.latLngBounds(lls), { padding: [40, 40] }); 
+      } catch {
+        console.warn('Unable to fit map bounds');
+      }
     }
-  }, [route, currentIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [route, currentIndex, realCoords, isExpanded, isFullscreen]);
 
   // ── 4. Update / create user location marker ──
   useEffect(() => {
@@ -258,7 +264,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     if (realCoords) {
       map.panTo([lat, lng], { animate: true, duration: 0.7 });
     }
-  }, [realCoords, currentCoordinates]);
+  }, [realCoords, currentCoordinates, isExpanded, isFullscreen]);
 
   // ── 5. Invalidate on fullscreen toggle ── fire several times so Leaflet always catches the resize
   useEffect(() => {
@@ -297,81 +303,102 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           borderRadius: '1rem',
           overflow: 'hidden',
         } : undefined}
-        className={isFullscreen ? 'shadow-2xl border border-zinc-700' : 'w-full max-w-md px-4 mx-auto mb-6'}
+        className={isFullscreen ? 'shadow-2xl border border-zinc-700' : 'w-full'}
       >
         <div
           style={isFullscreen ? { position: 'relative', width: '100%', height: '100%' } : undefined}
-          className={`relative rounded-2xl bg-zinc-900/50 border border-zinc-800 backdrop-blur-md shadow-md overflow-hidden ${
-            isFullscreen ? '' : 'p-1'
-          }`}
+          className={`relative rounded-2xl bg-zinc-900/50 border border-zinc-800 backdrop-blur-md shadow-md overflow-hidden`}
         >
-          {/* Map canvas — explicit px height always, never percent */}
-          <div
-            ref={mapContainerRef}
-            style={{
-              width: '100%',
-              height: isFullscreen ? 'calc(100vh - 24px)' : '260px',
-              borderRadius: isFullscreen ? 0 : '0.75rem',
-              overflow: 'hidden',
-              background: '#09090b',
-            }}
-          />
-
-          {/* Live Route badge */}
-          <div className="absolute top-3 left-3 z-20 bg-zinc-950/85 border border-zinc-800/80 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider text-zinc-300 pointer-events-none flex items-center gap-1.5 shadow-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
-            Live Route
-          </div>
-
-          {/* GPS badge */}
-          <div className={`absolute top-3 left-[6.5rem] z-20 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider pointer-events-none flex items-center gap-1.5 shadow-md border ${gpsBadge.cls}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${gpsBadge.dot}`} />
-            {gpsBadge.label}
-          </div>
-
-          {/* My Location button */}
-          {(realCoords || currentCoordinates) && (
+          {/* Header row to toggle map visibility */}
+          {!isFullscreen && (
             <button
-              onClick={centreOnMe}
-              aria-label="Centre map on my location"
-              className="absolute bottom-3 left-3 z-20 bg-blue-900/90 border border-blue-700 backdrop-blur-md rounded-lg px-2.5 py-1.5 text-[10px] font-bold text-blue-200 hover:text-white hover:bg-blue-800 transition-all duration-200 shadow-lg flex items-center gap-1.5"
+              type="button"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-zinc-900/30 transition duration-150 cursor-pointer"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <circle cx="12" cy="12" r="3" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3" />
-              </svg>
-              My Location
+              <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+                Route Map
+              </span>
+              <span className="text-xs font-semibold text-violet-400">
+                {isExpanded ? 'Collapse' : 'Expand'}
+              </span>
             </button>
           )}
 
-          {/* Fullscreen toggle */}
-          <button
-            onClick={() => setIsFullscreen((f) => !f)}
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen map'}
-            className="absolute bottom-3 right-3 z-20 bg-zinc-900/90 border border-zinc-700 backdrop-blur-md rounded-lg p-1.5 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-all duration-200 shadow-lg flex items-center justify-center"
-          >
-            {isFullscreen ? (
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 9L4 4m0 0h5m-5 0v5M15 9l5-5m0 0h-5m5 0v5M9 15l-5 5m0 0h5m-5 0v-5M15 15l5 5m0 0h-5m5 0v-5" />
-              </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-              </svg>
-            )}
-          </button>
+          {/* Map content - render only if expanded or fullscreen */}
+          {(isExpanded || isFullscreen) && (
+            <div className={`relative p-1 ${!isFullscreen ? 'border-t border-zinc-800/50' : ''}`}>
+              <div
+                ref={mapContainerRef}
+                style={{
+                  width: '100%',
+                  height: isFullscreen ? 'calc(100vh - 24px)' : '260px',
+                  borderRadius: isFullscreen ? 0 : '0.75rem',
+                  overflow: 'hidden',
+                  background: '#09090b',
+                }}
+              />
+              
+              {/* Live Route badge */}
+              <div className="absolute top-3 left-3 z-20 bg-zinc-950/85 border border-zinc-800/80 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider text-zinc-300 pointer-events-none flex items-center gap-1.5 shadow-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
+                Live Route
+              </div>
 
-          {/* Close button in fullscreen mode */}
-          {isFullscreen && (
-            <button
-              onClick={() => setIsFullscreen(false)}
-              className="absolute top-3 right-3 z-20 bg-zinc-900/90 border border-zinc-700 backdrop-blur-md rounded-lg px-3 py-1.5 text-[11px] font-bold text-zinc-200 hover:text-white hover:bg-zinc-800 transition-all shadow-lg flex items-center gap-1.5"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              Close
-            </button>
+              {/* GPS badge */}
+              <div className={`absolute top-3 left-[6.5rem] z-20 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider pointer-events-none flex items-center gap-1.5 shadow-md border ${gpsBadge.cls}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${gpsBadge.dot}`} />
+                {gpsBadge.label}
+              </div>
+
+              {/* My Location button */}
+              {(realCoords || currentCoordinates) && (
+                <button
+                  onClick={centreOnMe}
+                  aria-label="Centre map on my location"
+                  className="absolute bottom-3 left-3 z-20 bg-blue-900/90 border border-blue-700 backdrop-blur-md rounded-lg px-2.5 py-1.5 text-[10px] font-bold text-blue-200 hover:text-white hover:bg-blue-800 transition-all duration-200 shadow-lg flex items-center gap-1.5"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <circle cx="12" cy="12" r="3" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+                  </svg>
+                  My Location
+                </button>
+              )}
+
+              {/* Fullscreen toggle */}
+              <button
+                onClick={() => setIsFullscreen((f) => !f)}
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen map'}
+                className="absolute bottom-3 right-3 z-20 bg-zinc-900/90 border border-zinc-700 backdrop-blur-md rounded-lg p-1.5 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-all duration-200 shadow-lg flex items-center justify-center"
+              >
+                {isFullscreen ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 9L4 4m0 0h5m-5 0v5M15 9l5-5m0 0h-5m5 0v5M9 15l-5 5m0 0h5m-5 0v-5M15 15l5 5m0 0h-5m5 0v-5" />
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                  </svg>
+                )}
+              </button>
+
+              {/* Close button in fullscreen mode */}
+              {isFullscreen && (
+                <button
+                  onClick={() => setIsFullscreen(false)}
+                  className="absolute top-3 right-3 z-20 bg-zinc-900/90 border border-zinc-700 backdrop-blur-md rounded-lg px-3 py-1.5 text-[11px] font-bold text-zinc-200 hover:text-white hover:bg-zinc-800 transition-all shadow-lg flex items-center gap-1.5"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  Close
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>

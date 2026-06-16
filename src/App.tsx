@@ -3,12 +3,9 @@ import { useJourneyTracker } from './hooks/useJourneyTracker';
 import { lineThemes } from './data/metroStations';
 import { LandingScreen } from './components/LandingScreen';
 import { JourneyDashboard } from './components/JourneyDashboard';
-import { RouteVisualizer } from './components/RouteVisualizer';
-import { InteractiveMap } from './components/InteractiveMap';
 import { ManualFallbackModal } from './components/ManualFallbackModal';
 import { ArrivalScreen } from './components/ArrivalScreen';
 import { JourneySimulator } from './components/JourneySimulator';
-import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 
 function App() {
   const {
@@ -27,7 +24,6 @@ function App() {
     alertPreference,
     isArrived,
     gpsLoading,
-    travelDirection,
     startJourney,
     stopJourney,
     manuallySetCurrentStation,
@@ -41,12 +37,9 @@ function App() {
   } = useJourneyTracker();
 
   const [isManualModalOpen, setIsManualModalOpen] = useState<boolean>(false);
-  const [accordionOpen, setAccordionOpen] = useState<boolean>(false);
 
   const currentLine = currentStation?.line || 'Purple';
   const theme = lineThemes[currentLine];
-  const progressBg = theme.bgClass;
-  const accentColor = theme.textClass;
 
   return (
     <div className="flex-1 w-full min-h-screen bg-zinc-950 flex flex-col relative text-white pb-36">
@@ -98,7 +91,7 @@ function App() {
           />
         ) : (
           <div className="flex-1 flex flex-col py-4 animate-fade-in">
-            {/* Active journey metadata widgets */}
+            {/* Redesigned Journey dashboard orchestrating all sub-components */}
             <JourneyDashboard
               currentStation={currentStation}
               nextStation={nextStation}
@@ -107,80 +100,14 @@ function App() {
               distanceRemaining={distanceRemaining}
               eta={eta}
               progress={progress}
-              travelDirection={travelDirection}
               alertPreference={alertPreference}
               onAlertPrefChange={updateAlertPreference}
               onOpenManualOverride={() => setIsManualModalOpen(true)}
               onStopJourney={stopJourney}
               route={route}
-            />
-
-            {/* Interactive map visualization */}
-            <InteractiveMap
-              route={route}
               currentIndex={currentIndex}
               currentCoordinates={currentCoordinates}
             />
-
-            {/* Route visual map element */}
-            <RouteVisualizer
-              route={route}
-              currentIndex={currentIndex}
-            />
-
-            {/* Journey Details Accordion */}
-            <div className="w-full max-w-md px-4 mx-auto mb-4">
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setAccordionOpen(!accordionOpen)}
-                  className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-zinc-900/30 transition duration-150 cursor-pointer"
-                >
-                  <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-zinc-500" />
-                    Journey Details
-                  </span>
-                  {accordionOpen ? (
-                    <ChevronUp className="w-4 h-4 text-zinc-400" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-zinc-400" />
-                  )}
-                </button>
-
-                {accordionOpen && (
-                  <div className="px-4 pb-4 pt-1 border-t border-zinc-800/50 flex flex-col gap-2.5 text-xs text-zinc-300 animate-slide-in">
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-900">
-                      <span className="text-zinc-500 font-semibold">Active Line</span>
-                      <span className={`font-bold flex items-center gap-1.5 ${accentColor}`}>
-                        <span className={`w-2.5 h-2.5 rounded-full ${progressBg}`}></span>
-                        {currentStation?.line} Line
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-900">
-                      <span className="text-zinc-500 font-semibold">Direction</span>
-                      <span className="font-bold text-white text-right truncate max-w-[70%]">
-                        {travelDirection}
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between items-center py-1 border-b border-zinc-900">
-                      <span className="text-zinc-500 font-semibold">Distance Remaining</span>
-                      <span className="font-bold text-white">
-                        {distanceRemaining.toFixed(2)} km
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between items-center py-1">
-                      <span className="text-zinc-500 font-semibold">ETA</span>
-                      <span className="font-bold text-white">
-                        {eta} mins ({progress}% finished)
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
           </div>
         )}
       </main>
