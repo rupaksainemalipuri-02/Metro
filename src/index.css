@@ -1,19 +1,71 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg-main: #0A0A0A;
-  --color-bg-card: #151515;
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #A1A1AA;
+  --color-zinc-950: var(--zinc-950);
+  --color-zinc-900: var(--zinc-900);
+  --color-zinc-800: var(--zinc-800);
+  --color-zinc-700: var(--zinc-700);
+  --color-zinc-600: var(--zinc-600);
+  --color-zinc-500: var(--zinc-500);
+  --color-zinc-400: var(--zinc-400);
+  --color-zinc-300: var(--zinc-300);
+  --color-zinc-200: var(--zinc-200);
+  --color-zinc-100: var(--zinc-100);
+  --color-white: var(--text-color-white);
+
+  --color-bg-main: var(--zinc-950);
+  --color-bg-card: var(--zinc-900);
+  --color-text-primary: var(--text-color-white);
+  --color-text-secondary: var(--zinc-400);
   --color-line-purple: #7C3AED;
   --color-line-green: #10B981;
-  --color-border-card: #27272A;
+  --color-border-card: var(--zinc-800);
 }
 
 :root {
+  /* Default Dark Mode Values (MetroMate dark premium aesthetic) */
+  --zinc-950: #09090b;
+  --zinc-900: #18181b;
+  --zinc-800: #27272a;
+  --zinc-700: #3f3f46;
+  --zinc-600: #52525b;
+  --zinc-500: #71717a;
+  --zinc-400: #a1a1aa;
+  --zinc-300: #d4d4d8;
+  --zinc-200: #e4e4e7;
+  --zinc-100: #f4f4f5;
+  --text-color-white: #ffffff;
+  
+  --bg-gradient-start: #181024;
+  --bg-gradient-end: #0A0A0A;
+  --glass-bg: rgba(21, 21, 21, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.05);
+
   color-scheme: dark;
-  background-color: #0A0A0A;
-  color: #FFFFFF;
+  background-color: var(--zinc-950);
+  color: var(--text-color-white);
+}
+
+:root.light {
+  /* Light Mode Values */
+  --zinc-950: #fafafa;
+  --zinc-900: #ffffff;
+  --zinc-800: #e4e4e7;
+  --zinc-700: #d4d4d8;
+  --zinc-600: #a1a1aa;
+  --zinc-500: #71717a;
+  --zinc-400: #52525b;
+  --zinc-300: #27272a;
+  --zinc-200: #18181b;
+  --zinc-100: #09090b;
+  --text-color-white: #18181b;
+  
+  --bg-gradient-start: #f3e8ff;
+  --bg-gradient-end: #fafafa;
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(24, 24, 27, 0.08);
+
+  color-scheme: light;
 }
 
 body {
@@ -23,7 +75,7 @@ body {
   min-height: 100svh;
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   overflow-x: hidden;
-  background: radial-gradient(circle at top center, #181024 0%, #0A0A0A 100%);
+  background: radial-gradient(circle at top center, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
   background-attachment: fixed;
 }
 
@@ -32,6 +84,11 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+}
+
+/* Global Transition rule for theme switches */
+body, .glassmorphism, button, header, div.p-4, div.p-5, div.p-3, div.p-6, span, p, h1, h2, h3, input {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
 }
 
 /* Custom Scrollbar for Route Visualizer */
@@ -44,20 +101,20 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #27272A;
+  background: var(--zinc-800);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #3F3F46;
+  background: var(--zinc-700);
 }
 
 /* Glassmorphism utility */
 .glassmorphism {
-  background: rgba(21, 21, 21, 0.7);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
 }
 
 /* Animations */
@@ -106,7 +163,7 @@ body {
 
 /* Leaflet UI Premium Dark Mode Customization */
 .leaflet-container {
-  background-color: #0A0A0A !important;
+  background-color: var(--zinc-950) !important;
   font-family: inherit;
 }
 
@@ -131,22 +188,22 @@ body {
 }
 
 .leaflet-bar {
-  border: 1px solid #27272A !important;
+  border: 1px solid var(--zinc-800) !important;
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1) !important;
   border-radius: 8px !important;
   overflow: hidden;
 }
 
 .leaflet-bar a {
-  background-color: #151515 !important;
-  color: #A1A1AA !important;
-  border-bottom: 1px solid #27272A !important;
+  background-color: var(--zinc-900) !important;
+  color: var(--zinc-400) !important;
+  border-bottom: 1px solid var(--zinc-800) !important;
   transition: all 0.15s ease;
 }
 
 .leaflet-bar a:hover {
-  background-color: #27272A !important;
-  color: #FFFFFF !important;
+  background-color: var(--zinc-800) !important;
+  color: var(--text-color-white) !important;
 }
 
 .leaflet-bar a:first-child {
@@ -162,25 +219,25 @@ body {
 
 /* Tooltip custom overrides */
 .leaflet-tooltip {
-  background-color: #151515 !important;
-  border: 1px solid #27272A !important;
-  color: #FFFFFF !important;
+  background-color: var(--zinc-900) !important;
+  border: 1px solid var(--zinc-800) !important;
+  color: var(--text-color-white) !important;
   box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3) !important;
   border-radius: 6px !important;
   padding: 4px 8px !important;
 }
 
 .leaflet-tooltip-top:before {
-  border-top-color: #27272A !important;
+  border-top-color: var(--zinc-800) !important;
 }
 .leaflet-tooltip-bottom:before {
-  border-bottom-color: #27272A !important;
+  border-bottom-color: var(--zinc-800) !important;
 }
 .leaflet-tooltip-left:before {
-  border-left-color: #27272A !important;
+  border-left-color: var(--zinc-800) !important;
 }
 .leaflet-tooltip-right:before {
-  border-right-color: #27272A !important;
+  border-right-color: var(--zinc-800) !important;
 }
 
 /* Yellow and Blue line glow animations */

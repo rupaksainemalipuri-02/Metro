@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useJourneyTracker } from './hooks/useJourneyTracker';
 import { lineThemes } from './data/metroStations';
 import { LandingScreen } from './components/LandingScreen';
@@ -6,6 +6,7 @@ import { JourneyDashboard } from './components/JourneyDashboard';
 import { ManualFallbackModal } from './components/ManualFallbackModal';
 import { ArrivalScreen } from './components/ArrivalScreen';
 import { JourneySimulator } from './components/JourneySimulator';
+import { Sun, Moon } from 'lucide-react';
 
 function App() {
   const {
@@ -37,6 +38,22 @@ function App() {
   } = useJourneyTracker();
 
   const [isManualModalOpen, setIsManualModalOpen] = useState<boolean>(false);
+  const [themeMode, setThemeMode] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('metromate_theme');
+    return (saved as 'light' | 'dark') || 'dark';
+  });
+
+  useEffect(() => {
+    if (themeMode === 'light') {
+      document.documentElement.classList.add('light');
+    } else {
+      document.documentElement.classList.remove('light');
+    }
+  }, [themeMode]);
+
+  const toggleTheme = () => {
+    setThemeMode((t) => (t === 'light' ? 'dark' : 'light'));
+  };
 
   const currentLine = currentStation?.line || 'Purple';
   const theme = lineThemes[currentLine];
@@ -54,7 +71,7 @@ function App() {
 
       {/* Global Application Nav Bar */}
       <header className="w-full border-b border-zinc-900 bg-zinc-950/70 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
+        <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xl">🚇</span>
             <span className="font-black text-white text-base tracking-tight">
@@ -62,18 +79,34 @@ function App() {
             </span>
           </div>
           
-          {journeyStarted && !isArrived && (
-            <div className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800/80 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
-              <span className={`w-2 h-2 rounded-full signal ${
-                isSimulated 
-                  ? 'bg-emerald-500' 
-                  : (gpsLoading ? 'bg-amber-500 animate-pulse' : 'bg-violet-500')
-              }`}></span>
-              <span className="text-zinc-300">
-                {isSimulated ? 'Mock GPS' : (gpsLoading ? 'GPS Locating' : 'GPS Tracking')}
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition duration-150 cursor-pointer"
+              title="Toggle Theme"
+              aria-label="Toggle Theme"
+            >
+              {themeMode === 'light' ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4 text-amber-400" />
+              )}
+            </button>
+
+            {journeyStarted && !isArrived && (
+              <div className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800/80 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
+                <span className={`w-2 h-2 rounded-full signal ${
+                  isSimulated 
+                    ? 'bg-emerald-500' 
+                    : (gpsLoading ? 'bg-amber-500 animate-pulse' : 'bg-violet-500')
+                }`}></span>
+                <span className="text-zinc-300">
+                  {isSimulated ? 'Mock GPS' : (gpsLoading ? 'GPS Locating' : 'GPS Tracking')}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
